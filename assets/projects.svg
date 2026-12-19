@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="100" viewBox="0 0 1000 100"><style>
+.serif{font-family:Georgia,'Times New Roman',serif}
+.mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}
+.sans{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+</style><rect x="0.5" y="0.5" width="999" height="99" rx="14" fill="#0d0f12" stroke="#232830"/><text x="40" y="58" class="mono" font-size="13" fill="#ff7a45">[02]</text><text x="88" y="62" class="serif" font-size="40" font-style="italic" fill="#ebe8e2">Projects</text><text x="960" y="58" class="mono" font-size="12" fill="#868c96" text-anchor="end">personal · open source</text><line x1="40" y1="86" x2="960" y2="86" stroke="#232830"/></svg>
