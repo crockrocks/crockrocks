@@ -24,6 +24,15 @@ PLACE = "noida, india"
 # Each project is a small system diagram: nodes at (column, row) and edges between them.
 # kind: "io" for inputs and outputs, "model" where a model runs, "eval" for measurement.
 PROJECTS = {
+    "daily-frame": dict(
+        blurb="This profile's frame: two models look at a fresh photo every morning, and one grades itself.",
+        tags="github actions · rf-detr · llama.cpp · qwen3-vl",
+        nodes={"cron": ("github actions cron", "io", 0, 0), "potd": ("picture of the day", "", 1, 0),
+               "det": ("rf-detr nano", "model", 2, 0), "vlm": ("qwen3-vl 2b · llama.cpp", "model", 3, 0),
+               "out": ("svg + readme commit", "io", 4, 0),
+               "hist": ("history: no repeats", "", 1, 1), "grade": ("json-schema self-grade", "eval", 3, 1)},
+        edges=[("cron", "potd"), ("potd", "det"), ("det", "vlm"), ("vlm", "out"), ("hist", "potd"),
+               ("vlm", "grade"), ("grade", "out")]),
     "InterviewAssist": dict(
         blurb="Candidate screening as a LangGraph agent that retries weak retrieval and scores itself.",
         tags="langgraph · qdrant · fastapi · react · mlflow · k8s",
