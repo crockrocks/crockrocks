@@ -5,7 +5,7 @@
 </picture>
 
 <!-- frame:start -->
-<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 13 December 2026, [Tracy's Rock (Split Rock), part of station 6 panorama by Apollo 17 commander Eugene A.…](https://commons.wikimedia.org/wiki/File:Apollo_17_Harrison_H._Schmitt_and_Tracy%27s_Rock_-_AS17-140-21493%2BAS17-140-21497_2025.jpg) by Eugene A. Cernan; Photomontage by User:Grunpfnul (Public domain), and found 1 person in 205 ms. A GitHub Action in this repo redraws it every morning.</sub>
+<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 12 December 2026, [The Lockheed L-1011 TriStar Stargazer aircraft of Orbital ATK flying over the Atlantic…](https://commons.wikimedia.org/wiki/File:Stargazer_and_Pegasus_F43_in_flight_over_Atlantic_(KSC-20161212-PH_LAL01_0009).jpg) by NASA/Lori Losey (Public domain), and found 1 airplane in 217 ms. A GitHub Action in this repo redraws it every morning.</sub>
 <!-- frame:end -->
 
 ### Hi, I'm Harsh
