@@ -46,8 +46,8 @@ CAPTION_PROMPT = ("Describe this photo in one plain sentence of at most 14 words
 JUDGE_PROMPT = ("Expert caption of a photo: \"{human}\"\nModel caption of the same photo: \"{model}\"\n"
                 "Fill in: subject = the photo's main subject per the expert caption, in 1 to 4 words; "
                 "named = true if the model caption names that subject or a correct, less specific word for it; "
-                "missed = the most important detail of the expert caption the model caption lacks, "
-                "at most 5 words, or an empty string.")
+                "missed = the most specific name of the subject that the model caption lacks "
+                "(its species, model or proper name), at most 5 words, or an empty string.")
 JUDGE_SCHEMA = dict(type="object", required=["subject", "named", "missed"], properties=dict(
     subject=dict(type="string"), named=dict(type="boolean"), missed=dict(type="string")))
 
@@ -134,9 +134,9 @@ def second_opinion(img: Image.Image, human: str) -> dict | None:
     subject = str(grade.get("subject", "")).strip(" .").lower()[:28] or "subject"
     missed = str(grade.get("missed", "")).strip(" .")[:32]
     if grade.get("named") is not True:
-        verdict, note = "miss", f"did not name the {subject}"
+        verdict, note = "miss", f"missed the {subject}"
     elif missed and missed.lower() not in ("none", "n/a", "nothing"):
-        verdict, note = "partial", f"named the {subject}, missed {missed}"
+        verdict, note = "partial", f"right subject, not \"{missed}\""
     else:
         verdict, note = "match", f"named the {subject}"
     if len(cap) > 96:

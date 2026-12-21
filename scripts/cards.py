@@ -18,7 +18,7 @@ CH = 0.6  # monospace advance, in em
 
 NAME = "HARSH PANT"
 ROLE = ("software engineer", "computer vision · ML · LLM systems")
-NOW = "exploring small vision-language models"
+NOW = "exploring new trends in AI"
 PLACE = "noida, india"
 
 # Each project is a small system diagram: nodes at (column, row) and edges between them.
