@@ -43,11 +43,13 @@ VLM_URL = os.environ.get("VLM_URL", "").rstrip("/")
 VLM_NAME = os.environ.get("VLM_NAME", "vlm")
 CAPTION_PROMPT = ("Describe this photo in one plain sentence of at most 14 words. "
                   "Name the main subject as specifically as you can.")
-JUDGE_PROMPT = ("An expert's caption for a photo: \"{human}\"\n"
-                "A model's caption for the same photo: \"{model}\"\n"
-                "Did the model identify the main subject? Reply on one line as VERDICT | NOTE, where "
-                "VERDICT is match, partial or miss and NOTE is at most 7 words. "
-                "Example: partial | right object, missed the species")
+JUDGE_PROMPT = ("Expert caption of a photo: \"{human}\"\nModel caption of the same photo: \"{model}\"\n"
+                "Fill in: subject = the photo's main subject per the expert caption, in 1 to 4 words; "
+                "named = true if the model caption names that subject or a correct, less specific word for it; "
+                "missed = the most important detail of the expert caption the model caption lacks, "
+                "at most 5 words, or an empty string.")
+JUDGE_SCHEMA = dict(type="object", required=["subject", "named", "missed"], properties=dict(
+    subject=dict(type="string"), named=dict(type="boolean"), missed=dict(type="string")))
 
 THEMES = {
     "dark": dict(bg="#0d0f12", line="#232830", text="#ebe8e2", muted="#868c96",
@@ -101,9 +103,11 @@ def detect(model, img: Image.Image):
     return boxes[:12], ms
 
 
-def chat(content, max_tokens: int) -> str:
-    r = requests.post(f"{VLM_URL}/v1/chat/completions", timeout=300, json=dict(
-        messages=[dict(role="user", content=content)], max_tokens=max_tokens, temperature=0))
+def chat(content, max_tokens: int, schema: dict | None = None) -> str:
+    body = dict(messages=[dict(role="user", content=content)], max_tokens=max_tokens, temperature=0)
+    if schema:  # llama-server constrains the output to this JSON schema
+        body["response_format"] = dict(type="json_schema", json_schema=dict(name="grade", schema=schema))
+    r = requests.post(f"{VLM_URL}/v1/chat/completions", timeout=300, json=body)
     r.raise_for_status()
     return r.json()["choices"][0]["message"]["content"].strip()
 
@@ -122,12 +126,19 @@ def second_opinion(img: Image.Image, human: str) -> dict | None:
         cap = chat([dict(type="image_url", image_url=dict(url=url)), dict(type="text", text=CAPTION_PROMPT)], 48)
         secs = time.perf_counter() - t
         cap = re.sub(r"\s+", " ", cap.splitlines()[0]).strip(" \"'")
-        raw = chat(JUDGE_PROMPT.format(human=human, model=cap), 32)
-    except (requests.RequestException, KeyError, IndexError) as e:
+        grade = json.loads(chat(JUDGE_PROMPT.format(human=human, model=cap), 80, JUDGE_SCHEMA))
+    except (requests.RequestException, KeyError, IndexError, ValueError) as e:
         print("vlm skipped:", e)
         return None
-    m = re.search(r"\b(match|partial|miss)\b\s*\|\s*([^\n]+)", raw, re.I)
-    verdict, note = (m.group(1).lower(), m.group(2).strip(" .\"'")[:48]) if m else ("unscored", "")
+    # The verdict is decided here from the structured grade, not by the model's own wording.
+    subject = str(grade.get("subject", "")).strip(" .").lower()[:28] or "subject"
+    missed = str(grade.get("missed", "")).strip(" .")[:32]
+    if grade.get("named") is not True:
+        verdict, note = "miss", f"did not name the {subject}"
+    elif missed and missed.lower() not in ("none", "n/a", "nothing"):
+        verdict, note = "partial", f"named the {subject}, missed {missed}"
+    else:
+        verdict, note = "match", f"named the {subject}"
     if len(cap) > 96:
         cap = cap[:95].rsplit(" ", 1)[0] + "…"
     print(f"vlm: {cap!r} -> {verdict} | {note} ({secs:.1f} s)")
@@ -207,7 +218,7 @@ def render(theme: str, img: Image.Image, boxes, ms: float, pic: dict, where: str
           f'<tspan fill="{t["cool"]}" font-size="14">{ms:.0f} ms</tspan></text>']
     if vlm:
         tone = {"match": t["cool"], "partial": t["hot"]}.get(vlm["verdict"], t["muted"])
-        note = f'  ·  {vlm["note"]}' if vlm["note"] else ""
+        note = f'  ·  {vlm["note"]}'
         o += [f'<text x="24" y="{y+28}" class="m" font-size="12" fill="{t["muted"]}">VLM SAYS</text>',
               f'<text x="104" y="{y+28}" class="m" font-size="14" fill="{t["hot"]}">“{escape(vlm["caption"])}”</text>',
               f'<text x="24" y="{y+56}" class="m" font-size="12" fill="{t["muted"]}">VERDICT</text>',
@@ -238,7 +249,7 @@ def caption(pic, boxes, ms, where, vlm) -> str:
             f"[{pic['title']}]({pic['page']}) by {pic['artist']} ({pic['license']}), and found {found} "
             f"in {ms:.0f} ms.")
     if vlm:
-        graded = f"graded it **{vlm['verdict']}**" + (f" ({vlm['note']})" if vlm["note"] else "")
+        graded = f"graded itself **{vlm['verdict']}** ({vlm['note']})"
         text += (f" {vlm['name']}, a small vision-language model run with llama.cpp on the same machine, "
                  f"described it as “{vlm['caption']}” and then {graded} against the human caption.")
     return text + " A GitHub Action in this repo redraws all of it every morning.</sub>"
