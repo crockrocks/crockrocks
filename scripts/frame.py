@@ -33,7 +33,7 @@ USER = "crockrocks"
 UA = {"User-Agent": "profile-frame/1.0 (daily GitHub profile renderer; python-requests)"}
 
 THRESHOLD = 0.5
-LOOKBACK_DAYS = 90
+SEARCH_DAYS = 60  # pictures checked per run, at most
 IMG_W, MAX_IMG_H = 952, 560
 
 THEMES = {
@@ -48,6 +48,8 @@ THEMES = {
 def picture_of_the_day(day: dt.date) -> dict | None:
     url = f"https://en.wikipedia.org/api/rest_v1/feed/featured/{day:%Y/%m/%d}"
     r = requests.get(url, headers=UA, timeout=30)
+    if r.status_code == 404:  # no feed for that day (yet)
+        return None
     r.raise_for_status()
     im = r.json().get("image")
     if not im or "thumbnail" not in im:
@@ -207,6 +209,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", type=dt.date.fromisoformat, default=dt.datetime.now(dt.timezone.utc).date())
     args = ap.parse_args()
+    sys.stdout.reconfigure(errors="replace")  # picture titles are often non-ASCII
 
     from rfdetr import RFDETRNano  # imported late: slow, and not needed for --help
     model = RFDETRNano()
@@ -215,17 +218,21 @@ def main() -> None:
     history = json.loads(HISTORY.read_text(encoding="utf-8")) if HISTORY.exists() else []
     shown = {h["page"] for h in history}
 
-    # Today's picture if the model finds something in it; otherwise the most recent
-    # earlier picture of the day that has detections and has never been shown.
+    # Today's picture if the model finds something in it. Otherwise keep walking back
+    # through the archive from the oldest picture already shown: every day between that
+    # one and today was either shown or had no detections, and the model is deterministic,
+    # so nothing is checked twice and the archive (10+ years) never runs dry.
+    oldest = min((dt.date.fromisoformat(h["picture_day"]) for h in history), default=args.date)
+    days = [args.date] + [oldest - dt.timedelta(days=i) for i in range(1, SEARCH_DAYS + 1)]
     chosen = fallback = None
-    for back in range(LOOKBACK_DAYS):
-        pic = picture_of_the_day(args.date - dt.timedelta(days=back))
+    for day in days:
+        pic = picture_of_the_day(day)
         if not pic or pic["page"] in shown:
             continue
         img = download(pic["src"])
         boxes, ms = detect(model, img)
         print(f"{pic['day']} {pic['title'][:50]!r}: {summary(boxes)} ({ms:.0f} ms)")
-        if back == 0:
+        if day == args.date:
             fallback = (pic, img, boxes, ms)
         if boxes:
             chosen = (pic, img, boxes, ms)
