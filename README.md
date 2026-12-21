@@ -5,7 +5,7 @@
 </picture>
 
 <!-- frame:start -->
-<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day, [Watercock (Gallicrex cinerea) male in Bhigwan, Maharashtra, India](https://commons.wikimedia.org/wiki/File:Watercock_in_Bhigwan_August_2025_by_Tisha_Mukherjee_04.jpg) by Tisha Mukherjee (CC BY-SA 4.0), and found 1 bird in 124 ms. A GitHub Action in this repo redraws it every morning.</sub>
+<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day, [Watercock (Gallicrex cinerea) male in Bhigwan, Maharashtra, India](https://commons.wikimedia.org/wiki/File:Watercock_in_Bhigwan_August_2025_by_Tisha_Mukherjee_04.jpg) by Tisha Mukherjee (CC BY-SA 4.0), and found 1 bird in 132 ms. A GitHub Action in this repo redraws it every morning.</sub>
 <!-- frame:end -->
 
 ### Hi, I'm Harsh
