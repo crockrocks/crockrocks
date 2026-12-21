@@ -11,7 +11,7 @@
 </picture>
 
 <!-- frame:start -->
-<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 5 December 2026, [A member of the Auxiliary Territorial Service serving with a 3.7-inch anti-aircraft gun…](https://commons.wikimedia.org/wiki/File:A_member_of_the_ATS_(Auxiliary_Territorial_Service)_serving_with_a_3.7-inch_anti-aircraft_gun_battery,_December_1942._TR452.jpg) by Malindine E G (Lt), Tanner (Lt), War Office official photogr (Public domain), and found 1 person in 199 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “Female soldier using binoculars” and then graded itself **partial** (right subject, not "Auxiliary Territorial Service") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
+<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 4 December 2026, [Buoy tender ”Norden” laying out or retrieving buoys off the coast, Norderney, Lower…](https://commons.wikimedia.org/wiki/File:Norderney,_Tonnenleger_%22Norden%22_--_2025_--_9137.jpg) by Dietmar Rabich (CC BY-SA 4.0), and found 1 boat in 224 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “German coast guard vessel in the sea” and then graded itself **partial** (right subject, not "Norden") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
 <!-- frame:end -->
 
 I build software around models: vision pipelines, LLM agents, and the evals that keep both honest. Everything in the frame above is real output, produced fresh every morning by a GitHub Action in this repo.
