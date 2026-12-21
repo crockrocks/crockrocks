@@ -41,8 +41,10 @@ IMG_W, MAX_IMG_H = 952, 560
 
 VLM_URL = os.environ.get("VLM_URL", "").rstrip("/")
 VLM_NAME = os.environ.get("VLM_NAME", "vlm")
-CAPTION_PROMPT = ("Describe this photo in one plain sentence of at most 14 words. "
+CAPTION_PROMPT = ("Caption this photo in 6 to 10 words, as one line with no full stop. "
                   "Name the main subject as specifically as you can.")
+SHORTEN_PROMPT = "Rewrite this caption in at most 10 words, as one line with no full stop: \"{cap}\""
+CAPTION_CHARS = 80  # what fits on the VLM SAYS line
 JUDGE_PROMPT = ("Expert caption of a photo: \"{human}\"\nModel caption of the same photo: \"{model}\"\n"
                 "Fill in: subject = the photo's main subject per the expert caption, in 1 to 4 words; "
                 "named = true if the model caption names that subject or a correct, less specific word for it; "
@@ -112,6 +114,11 @@ def chat(content, max_tokens: int, schema: dict | None = None) -> str:
     return r.json()["choices"][0]["message"]["content"].strip()
 
 
+def one_line(text: str) -> str:
+    line = next((x for x in text.splitlines() if x.strip()), "")
+    return re.sub(r"\s+", " ", line).strip(" \"'*").rstrip(".")
+
+
 def second_opinion(img: Image.Image, human: str) -> dict | None:
     """Caption the picture with the vision-language model, then have it grade itself."""
     if not VLM_URL:
@@ -123,9 +130,10 @@ def second_opinion(img: Image.Image, human: str) -> dict | None:
     url = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
     try:
         t = time.perf_counter()
-        cap = chat([dict(type="image_url", image_url=dict(url=url)), dict(type="text", text=CAPTION_PROMPT)], 48)
+        cap = one_line(chat([dict(type="image_url", image_url=dict(url=url)), dict(type="text", text=CAPTION_PROMPT)], 32))
         secs = time.perf_counter() - t
-        cap = re.sub(r"\s+", " ", cap.splitlines()[0]).strip(" \"'")
+        if len(cap) > CAPTION_CHARS or len(cap.split()) > 12:  # too long, or cut off by the token limit
+            cap = one_line(chat(SHORTEN_PROMPT.format(cap=cap), 32))
         grade = json.loads(chat(JUDGE_PROMPT.format(human=human, model=cap), 80, JUDGE_SCHEMA))
     except (requests.RequestException, KeyError, IndexError, ValueError) as e:
         print("vlm skipped:", e)
@@ -139,8 +147,8 @@ def second_opinion(img: Image.Image, human: str) -> dict | None:
         verdict, note = "partial", f"right subject, not \"{missed}\""
     else:
         verdict, note = "match", f"named the {subject}"
-    if len(cap) > 96:
-        cap = cap[:95].rsplit(" ", 1)[0] + "…"
+    if len(cap) > CAPTION_CHARS:  # last resort; the two passes above almost always fit
+        cap = cap[:CAPTION_CHARS].rsplit(" ", 1)[0]
     print(f"vlm: {cap!r} -> {verdict} | {note} ({secs:.1f} s)")
     return dict(caption=cap, verdict=verdict, note=note, secs=secs, name=VLM_NAME)
 
