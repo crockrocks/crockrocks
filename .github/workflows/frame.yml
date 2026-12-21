@@ -10,10 +10,16 @@ permissions:
 
 concurrency: frame
 
+env:
+  LLAMA_BUILD: b13578   # llama.cpp release
+  VLM_REPO: ggml-org/Qwen3-VL-2B-Instruct-GGUF
+  VLM_FILE: Qwen3-VL-2B-Instruct-Q8_0.gguf
+  VLM_PROJ: mmproj-Qwen3-VL-2B-Instruct-Q8_0.gguf
+
 jobs:
   frame:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -33,11 +39,41 @@ jobs:
 
       - run: pip install -r scripts/requirements.txt
 
+      - name: Cache llama.cpp and the vision-language model
+        uses: actions/cache@v4
+        with:
+          path: ~/vlm
+          key: vlm-${{ env.LLAMA_BUILD }}-${{ env.VLM_FILE }}
+
+      # The frame still renders without this step; it just has no VLM lines.
+      - name: Start llama-server
+        continue-on-error: true
+        run: |
+          mkdir -p ~/vlm && cd ~/vlm
+          if [ ! -d llama ]; then
+            mkdir llama
+            curl -fsSL "https://github.com/ggml-org/llama.cpp/releases/download/$LLAMA_BUILD/llama-$LLAMA_BUILD-bin-ubuntu-x64.tar.gz" | tar xz -C llama
+          fi
+          [ -f "$VLM_FILE" ] || curl -fsSL -o "$VLM_FILE" "https://huggingface.co/$VLM_REPO/resolve/main/$VLM_FILE"
+          [ -f "$VLM_PROJ" ] || curl -fsSL -o "$VLM_PROJ" "https://huggingface.co/$VLM_REPO/resolve/main/$VLM_PROJ"
+          bin=$(dirname "$(find ~/vlm/llama -name llama-server -type f | head -1)")
+          LD_LIBRARY_PATH="$bin" nohup "$bin/llama-server" -m "$VLM_FILE" --mmproj "$VLM_PROJ" \
+            --host 127.0.0.1 --port 8080 -c 4096 -t "$(nproc)" > ~/vlm/server.log 2>&1 &
+          for i in $(seq 120); do
+            curl -sf http://127.0.0.1:8080/health > /dev/null && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:8080/health
+          echo "VLM_URL=http://127.0.0.1:8080" >> "$GITHUB_ENV"
+          echo "VLM_NAME=qwen3-vl-2b" >> "$GITHUB_ENV"
+
       # On failure nothing is written, so the last good frame stays up.
       - name: Detect and render
         run: python scripts/frame.py
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: llama-server log
+        if: always()
+        run: tail -n 40 ~/vlm/server.log || true
 
       - name: Commit if changed
         run: |

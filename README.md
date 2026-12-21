@@ -1,32 +1,45 @@
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg">
+  <img alt="Harsh Pant, software engineer: computer vision, ML and LLM systems" src="assets/header-dark.svg" width="100%">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/frame-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/frame-light.svg">
-  <img alt="Today's frame: an object detector's boxes drawn over Wikimedia Commons' picture of the day" src="assets/frame-dark.svg" width="100%">
+  <img alt="Today's frame: an object detector's boxes and a vision-language model's caption over Wikimedia Commons' picture of the day" src="assets/frame-dark.svg" width="100%">
 </picture>
 
 <!-- frame:start -->
 <sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 12 December 2026, [The Lockheed L-1011 TriStar Stargazer aircraft of Orbital ATK flying over the Atlantic…](https://commons.wikimedia.org/wiki/File:Stargazer_and_Pegasus_F43_in_flight_over_Atlantic_(KSC-20161212-PH_LAL01_0009).jpg) by NASA/Lori Losey (Public domain), and found 1 airplane in 217 ms. A GitHub Action in this repo redraws it every morning.</sub>
 <!-- frame:end -->
 
-### Hi, I'm Harsh
+I build software around models: vision pipelines, LLM agents, and the evals that keep both honest. Everything in the frame above is real output, produced fresh every morning by a GitHub Action in this repo.
 
-I build software that sees, listens and talks: computer vision pipelines, voice agents for Indian languages, and LLM apps that are checked with evals, not vibes. ML engineer in Noida, about 2.5 years in.
+### Things I've built
 
-The frame above is a small version of that, running for real: a detector picks through a fresh photo every morning, and the boxes, labels and timing are its own.
+<a href="https://github.com/crockrocks/InterviewAssist">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/project-interviewassist-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/project-interviewassist-light.svg">
+  <img alt="InterviewAssist: screening request, intent router, resume screener, dense plus BM25 retrieval, relevance grader with a query-rewrite loop, score, RAGAS evaluation logged to MLflow" src="assets/project-interviewassist-dark.svg" width="100%">
+</picture>
+</a>
 
-**Things I've built**
+<a href="https://github.com/crockrocks/Business_Use_Case">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/project-business_use_case-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/project-business_use_case-light.svg">
+  <img alt="Business_Use_Case: company and industry go through a researcher, a use-case writer and a resource finder to produce a report" src="assets/project-business_use_case-dark.svg" width="100%">
+</picture>
+</a>
 
-- **[InterviewAssist](https://github.com/crockrocks/InterviewAssist)**: candidate screening as a 7-step LangGraph pipeline. Routes the question, retrieves with dense + BM25 search over Qdrant, rewrites the query when retrieval is weak, and scores every run with RAGAS.
-- **[Business_Use_Case](https://github.com/crockrocks/Business_Use_Case)**: 3 agents that research a company, find where AI/ML fits, and write the use-case report.
-- **[BUD](https://github.com/crockrocks/BUD)**: my first project. An AI companion you chat with as different characters: a Flutter app, 2 Python model services and a React web version.
-- **phone-agent-indic** *(building)*: a Hindi/English phone receptionist. Calls come in over Plivo SIP, and LiveKit runs speech-to-text, an LLM and text-to-speech in real time.
-
-<!-- shipped:start -->
-**Recently pushed**
-
-- [BUD](https://github.com/crockrocks/BUD) · 2026-12-19 · My first project: AI companion app (Flutter + Python) where you chat with characters, plus a React web version
-<!-- shipped:end -->
-
-**Now:** building phone-agent-indic · exploring small vision-language models on consumer GPUs
+<a href="https://github.com/crockrocks/BUD">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/project-bud-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/project-bud-light.svg">
+  <img alt="BUD: a Flutter app talking to character and emotion models, and a React web version with Firebase sign-in and a personality quiz" src="assets/project-bud-dark.svg" width="100%">
+</picture>
+</a>
 
 [Portfolio](https://harsh-pant.vercel.app) · [LinkedIn](https://www.linkedin.com/in/crockrocks)

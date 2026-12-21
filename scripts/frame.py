@@ -1,11 +1,14 @@
 """Daily profile frame: run RF-DETR on Wikimedia's picture of the day and draw it.
 
 Writes assets/frame-dark.svg and assets/frame-light.svg, and rewrites the
-marked sections of README.md (frame caption, recently pushed repos).
+frame caption in README.md. If VLM_URL points at an OpenAI-compatible server
+with a vision model (llama.cpp's llama-server in the workflow), that model also
+captions the picture and grades its caption against the human one.
 Nothing is written unless every step succeeds, so a failed run leaves the
 last good frame in place.
 
 Run: python scripts/frame.py [--date YYYY-MM-DD]
+     VLM_URL=http://127.0.0.1:8080 python scripts/frame.py   # with a local llama-server
 """
 from __future__ import annotations
 
@@ -36,6 +39,16 @@ THRESHOLD = 0.5
 SEARCH_DAYS = 60  # pictures checked per run, at most
 IMG_W, MAX_IMG_H = 952, 560
 
+VLM_URL = os.environ.get("VLM_URL", "").rstrip("/")
+VLM_NAME = os.environ.get("VLM_NAME", "vlm")
+CAPTION_PROMPT = ("Describe this photo in one plain sentence of at most 14 words. "
+                  "Name the main subject as specifically as you can.")
+JUDGE_PROMPT = ("An expert's caption for a photo: \"{human}\"\n"
+                "A model's caption for the same photo: \"{model}\"\n"
+                "Did the model identify the main subject? Reply on one line as VERDICT | NOTE, where "
+                "VERDICT is match, partial or miss and NOTE is at most 7 words. "
+                "Example: partial | right object, missed the species")
+
 THEMES = {
     "dark": dict(bg="#0d0f12", line="#232830", text="#ebe8e2", muted="#868c96",
                  hot="#ff7a45", cool="#5ad1c8", frame="#3a414c", ink="#0d0f12"),
@@ -56,12 +69,13 @@ def picture_of_the_day(day: dt.date) -> dict | None:
         return None
     desc = re.sub(r"<[^>]+>|\s+", " ", (im.get("description") or {}).get("text", "")).strip().rstrip(".")
     title = desc or re.sub(r"^File:|\.(jpe?g|png|tiff?|webp)$", "", im["title"], flags=re.I)
+    full = title
     if len(title) > 90:
         title = title[:89].rsplit(" ", 1)[0] + "…"
     artist_html = (im.get("artist") or {}).get("html") or (im.get("artist") or {}).get("text", "unknown")
     artist = re.sub(r"<br\s*/?>", "; ", artist_html, flags=re.I)
     artist = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", artist)).strip(" ;")
-    return dict(day=day, title=title, artist=artist[:60],
+    return dict(day=day, title=title, full=full, artist=artist[:60],
                 license=(im.get("license") or {}).get("type", "see file page"),
                 page=im.get("file_page", "https://commons.wikimedia.org"),
                 src=im["thumbnail"]["source"])
@@ -71,19 +85,6 @@ def download(src: str) -> Image.Image:
     r = requests.get(src, headers=UA, timeout=60)
     r.raise_for_status()
     return Image.open(io.BytesIO(r.content)).convert("RGB")
-
-
-def recent_repos(n: int = 5, days: int = 120) -> list[dict]:
-    headers = dict(UA)
-    if os.environ.get("GITHUB_TOKEN"):
-        headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
-    r = requests.get(f"https://api.github.com/users/{USER}/repos",
-                     params={"type": "owner", "sort": "pushed", "per_page": 30}, headers=headers, timeout=30)
-    r.raise_for_status()
-    cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).isoformat()
-    repos = [x for x in r.json() if not x["fork"] and not x["private"] and x["name"] != USER
-             and x["pushed_at"] >= cutoff[:19]]
-    return repos[:n]
 
 
 # ------------------------------------------------------------------ model
@@ -100,6 +101,39 @@ def detect(model, img: Image.Image):
     return boxes[:12], ms
 
 
+def chat(content, max_tokens: int) -> str:
+    r = requests.post(f"{VLM_URL}/v1/chat/completions", timeout=300, json=dict(
+        messages=[dict(role="user", content=content)], max_tokens=max_tokens, temperature=0))
+    r.raise_for_status()
+    return r.json()["choices"][0]["message"]["content"].strip()
+
+
+def second_opinion(img: Image.Image, human: str) -> dict | None:
+    """Caption the picture with the vision-language model, then have it grade itself."""
+    if not VLM_URL:
+        return None
+    small = img.copy()
+    small.thumbnail((640, 640))
+    buf = io.BytesIO()
+    small.save(buf, "JPEG", quality=88)
+    url = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    try:
+        t = time.perf_counter()
+        cap = chat([dict(type="image_url", image_url=dict(url=url)), dict(type="text", text=CAPTION_PROMPT)], 48)
+        secs = time.perf_counter() - t
+        cap = re.sub(r"\s+", " ", cap.splitlines()[0]).strip(" \"'")
+        raw = chat(JUDGE_PROMPT.format(human=human, model=cap), 32)
+    except (requests.RequestException, KeyError, IndexError) as e:
+        print("vlm skipped:", e)
+        return None
+    m = re.search(r"\b(match|partial|miss)\b\s*\|\s*([^\n]+)", raw, re.I)
+    verdict, note = (m.group(1).lower(), m.group(2).strip(" .\"'")[:48]) if m else ("unscored", "")
+    if len(cap) > 96:
+        cap = cap[:95].rsplit(" ", 1)[0] + "…"
+    print(f"vlm: {cap!r} -> {verdict} | {note} ({secs:.1f} s)")
+    return dict(caption=cap, verdict=verdict, note=note, secs=secs, name=VLM_NAME)
+
+
 # ------------------------------------------------------------------ render
 def summary(boxes) -> str:
     if not boxes:
@@ -108,13 +142,13 @@ def summary(boxes) -> str:
     return ", ".join(f"{c} {lbl}" if c == 1 else f"{c} {lbl}s" for lbl, c in counts.most_common(4))
 
 
-def render(theme: str, img: Image.Image, boxes, ms: float, pic: dict, where: str) -> str:
+def render(theme: str, img: Image.Image, boxes, ms: float, pic: dict, where: str, vlm: dict | None) -> str:
     t = THEMES[theme]
     W = 1000
     scale = min(IMG_W / img.width, MAX_IMG_H / img.height)
     iw, ih = round(img.width * scale), round(img.height * scale)
     ix, iy = (W - iw) // 2, 70
-    H = iy + ih + 96
+    H = iy + ih + 96 + (56 if vlm else 0)
 
     buf = io.BytesIO()
     img.resize((iw, ih), Image.LANCZOS).save(buf, "JPEG", quality=78, optimize=True)
@@ -170,8 +204,19 @@ def render(theme: str, img: Image.Image, boxes, ms: float, pic: dict, where: str
     o += [f'<text x="24" y="{y}" class="m" font-size="12" fill="{t["muted"]}">DETECTED</text>',
           f'<text x="104" y="{y}" class="m" font-size="14" fill="{t["text"]}">{escape(summary(boxes))}</text>',
           f'<text x="{W-24}" y="{y}" class="m" font-size="12" fill="{t["muted"]}" text-anchor="end">LATENCY '
-          f'<tspan fill="{t["cool"]}" font-size="14">{ms:.0f} ms</tspan></text>',
-          f'<text x="24" y="{y+28}" class="m" font-size="12" fill="{t["muted"]}">SOURCE</text>',
+          f'<tspan fill="{t["cool"]}" font-size="14">{ms:.0f} ms</tspan></text>']
+    if vlm:
+        tone = {"match": t["cool"], "partial": t["hot"]}.get(vlm["verdict"], t["muted"])
+        note = f'  ·  {vlm["note"]}' if vlm["note"] else ""
+        o += [f'<text x="24" y="{y+28}" class="m" font-size="12" fill="{t["muted"]}">VLM SAYS</text>',
+              f'<text x="104" y="{y+28}" class="m" font-size="14" fill="{t["hot"]}">“{escape(vlm["caption"])}”</text>',
+              f'<text x="24" y="{y+56}" class="m" font-size="12" fill="{t["muted"]}">VERDICT</text>',
+              f'<text x="104" y="{y+56}" class="m" font-size="14" fill="{t["text"]}"><tspan fill="{tone}">{vlm["verdict"]}</tspan>'
+              f'{escape(note)}</text>',
+              f'<text x="{W-24}" y="{y+56}" class="m" font-size="12" fill="{t["muted"]}" text-anchor="end">'
+              f'{escape(vlm["name"])}  ·  llama.cpp  ·  <tspan fill="{t["cool"]}">{vlm["secs"]:.0f} s</tspan></text>']
+        y += 56
+    o += [f'<text x="24" y="{y+28}" class="m" font-size="12" fill="{t["muted"]}">SOURCE</text>',
           f'<text x="104" y="{y+28}" class="m" font-size="12" fill="{t["muted"]}">{escape(title)}  ·  '
           f'{escape(pic["artist"])}  ·  {escape(pic["license"])}  ·  Wikimedia Commons</text>',
           "</svg>\n"]
@@ -186,22 +231,17 @@ def replace_block(text: str, name: str, body: str) -> str:
     return pat.sub(lambda m: f"{m.group(1)}\n{body}\n{m.group(2)}", text)
 
 
-def caption(pic, boxes, ms, where) -> str:
+def caption(pic, boxes, ms, where, vlm) -> str:
     found = summary(boxes) if boxes else "nothing it was confident about"
     potd = "picture of the day" if pic["day"] == pic["frame_day"] else f"picture of the day for {pic['day'].day} {pic['day']:%B %Y}"
-    return (f"<sub>Today's frame: RF-DETR Nano ({where}) looked at Wikimedia Commons' {potd}, "
+    text = (f"<sub>Today's frame: RF-DETR Nano ({where}) looked at Wikimedia Commons' {potd}, "
             f"[{pic['title']}]({pic['page']}) by {pic['artist']} ({pic['license']}), and found {found} "
-            f"in {ms:.0f} ms. A GitHub Action in this repo redraws it every morning.</sub>")
-
-
-def shipped(repos) -> str:
-    if not repos:
-        return ""
-    lines = ["**Recently pushed**", ""]
-    for r in repos:
-        desc = (r.get("description") or "").strip().rstrip(".")
-        lines.append(f"- [{r['name']}]({r['html_url']}) · {r['pushed_at'][:10]}" + (f" · {desc}" if desc else ""))
-    return "\n".join(lines)
+            f"in {ms:.0f} ms.")
+    if vlm:
+        graded = f"graded it **{vlm['verdict']}**" + (f" ({vlm['note']})" if vlm["note"] else "")
+        text += (f" {vlm['name']}, a small vision-language model run with llama.cpp on the same machine, "
+                 f"described it as “{vlm['caption']}” and then {graded} against the human caption.")
+    return text + " A GitHub Action in this repo redraws all of it every morning.</sub>"
 
 
 # ------------------------------------------------------------------ main
@@ -244,11 +284,9 @@ def main() -> None:
     pic["frame_day"] = args.date
     history = (history + [dict(frame=str(args.date), picture_day=str(pic["day"]), page=pic["page"])])[-400:]
 
-    files = {ASSETS / f"frame-{th}.svg": render(th, img, boxes, ms, pic, where) for th in THEMES}
-    text = README.read_text(encoding="utf-8")
-    text = replace_block(text, "frame", caption(pic, boxes, ms, where))
-    text = replace_block(text, "shipped", shipped(recent_repos()))
-    files[README] = text
+    vlm = second_opinion(img, pic["full"])
+    files = {ASSETS / f"frame-{th}.svg": render(th, img, boxes, ms, pic, where, vlm) for th in THEMES}
+    files[README] = replace_block(README.read_text(encoding="utf-8"), "frame", caption(pic, boxes, ms, where, vlm))
     files[HISTORY] = json.dumps(history, indent=1) + "\n"
 
     ASSETS.mkdir(exist_ok=True)
