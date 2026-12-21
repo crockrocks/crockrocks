@@ -53,11 +53,11 @@ JUDGE_PROMPT = ("Expert caption of a photo: \"{human}\"\nModel caption of the sa
 JUDGE_SCHEMA = dict(type="object", required=["subject", "named", "missed"], properties=dict(
     subject=dict(type="string"), named=dict(type="boolean"), missed=dict(type="string")))
 
-THEMES = {
-    "dark": dict(bg="#0d0f12", line="#232830", text="#ebe8e2", muted="#868c96",
-                 hot="#ff7a45", cool="#5ad1c8", frame="#3a414c", ink="#0d0f12"),
-    "light": dict(bg="#f6f4ef", line="#dedad1", text="#1b1d21", muted="#6b7079",
-                  hot="#e2531c", cool="#138a82", frame="#b9b4a8", ink="#ffffff"),
+THEMES = {  # lavender for what a model found, lime for signals and evals
+    "dark": dict(bg="#0c0b10", line="#24212e", text="#ece9f5", muted="#8a8699",
+                 hot="#b8a4ff", cool="#c8f560", frame="#3b3749", ink="#0c0b10"),
+    "light": dict(bg="#f6f4fa", line="#e0dcea", text="#1a1726", muted="#6c687a",
+                  hot="#6a4fd6", cool="#4d7c0f", frame="#bdb6cc", ink="#ffffff"),
 }
 
 
