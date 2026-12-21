@@ -13,6 +13,7 @@ import argparse
 import base64
 import datetime as dt
 import io
+import json
 import os
 import re
 import sys
@@ -27,11 +28,12 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 README = ROOT / "README.md"
+HISTORY = ASSETS / "frame-history.json"  # pictures already shown, so none repeats
 USER = "crockrocks"
 UA = {"User-Agent": "profile-frame/1.0 (daily GitHub profile renderer; python-requests)"}
 
 THRESHOLD = 0.5
-LOOKBACK_DAYS = 10
+LOOKBACK_DAYS = 90
 IMG_W, MAX_IMG_H = 952, 560
 
 THEMES = {
@@ -54,7 +56,9 @@ def picture_of_the_day(day: dt.date) -> dict | None:
     title = desc or re.sub(r"^File:|\.(jpe?g|png|tiff?|webp)$", "", im["title"], flags=re.I)
     if len(title) > 90:
         title = title[:89].rsplit(" ", 1)[0] + "…"
-    artist = re.sub(r"\s+", " ", (im.get("artist") or {}).get("text", "unknown")).strip()
+    artist_html = (im.get("artist") or {}).get("html") or (im.get("artist") or {}).get("text", "unknown")
+    artist = re.sub(r"<br\s*/?>", "; ", artist_html, flags=re.I)
+    artist = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", artist)).strip(" ;")
     return dict(day=day, title=title, artist=artist[:60],
                 license=(im.get("license") or {}).get("type", "see file page"),
                 page=im.get("file_page", "https://commons.wikimedia.org"),
@@ -130,7 +134,7 @@ def render(theme: str, img: Image.Image, boxes, ms: float, pic: dict, where: str
          f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="14" fill="{t["bg"]}" stroke="{t["line"]}"/>',
          f'<circle class="rec" cx="30" cy="38" r="5" fill="#ff4d4d"/>',
          f'<text x="42" y="43" class="m" font-size="13" fill="{t["text"]}">REC</text>',
-         f'<text x="84" y="43" class="m" font-size="13" fill="{t["muted"]}">CAM_01  /  HARSH PANT  /  DAILY FRAME {pic["day"]:%Y-%m-%d}</text>',
+         f'<text x="84" y="43" class="m" font-size="13" fill="{t["muted"]}">CAM_01  /  HARSH PANT  /  DAILY FRAME {pic["frame_day"]:%Y-%m-%d}</text>',
          f'<text x="{W-24}" y="43" class="m" font-size="13" fill="{t["muted"]}" text-anchor="end">rf-detr-nano  ·  {where}</text>',
          f'<image x="{ix}" y="{iy}" width="{iw}" height="{ih}" preserveAspectRatio="none" xlink:href="data:image/jpeg;base64,{data}"/>',
          f'<rect x="{ix}" y="{iy}" width="{iw}" height="{ih}" fill="none" stroke="{t["line"]}"/>']
@@ -182,7 +186,8 @@ def replace_block(text: str, name: str, body: str) -> str:
 
 def caption(pic, boxes, ms, where) -> str:
     found = summary(boxes) if boxes else "nothing it was confident about"
-    return (f"<sub>Today's frame: RF-DETR Nano ({where}) looked at Wikimedia Commons' picture of the day, "
+    potd = "picture of the day" if pic["day"] == pic["frame_day"] else f"picture of the day for {pic['day'].day} {pic['day']:%B %Y}"
+    return (f"<sub>Today's frame: RF-DETR Nano ({where}) looked at Wikimedia Commons' {potd}, "
             f"[{pic['title']}]({pic['page']}) by {pic['artist']} ({pic['license']}), and found {found} "
             f"in {ms:.0f} ms. A GitHub Action in this repo redraws it every morning.</sub>")
 
@@ -207,28 +212,37 @@ def main() -> None:
     model = RFDETRNano()
     where = "github actions cpu" if os.environ.get("GITHUB_ACTIONS") else "local cpu"
 
-    chosen = None
+    history = json.loads(HISTORY.read_text(encoding="utf-8")) if HISTORY.exists() else []
+    shown = {h["page"] for h in history}
+
+    # Today's picture if the model finds something in it; otherwise the most recent
+    # earlier picture of the day that has detections and has never been shown.
+    chosen = fallback = None
     for back in range(LOOKBACK_DAYS):
         pic = picture_of_the_day(args.date - dt.timedelta(days=back))
-        if not pic:
+        if not pic or pic["page"] in shown:
             continue
         img = download(pic["src"])
         boxes, ms = detect(model, img)
         print(f"{pic['day']} {pic['title'][:50]!r}: {summary(boxes)} ({ms:.0f} ms)")
-        if chosen is None:
-            chosen = (pic, img, boxes, ms)  # fallback: today's picture even if empty
+        if back == 0:
+            fallback = (pic, img, boxes, ms)
         if boxes:
             chosen = (pic, img, boxes, ms)
             break
+    chosen = chosen or fallback
     if chosen is None:
-        sys.exit("no picture of the day found")
+        sys.exit("no unused picture of the day found")
     pic, img, boxes, ms = chosen
+    pic["frame_day"] = args.date
+    history = (history + [dict(frame=str(args.date), picture_day=str(pic["day"]), page=pic["page"])])[-400:]
 
     files = {ASSETS / f"frame-{th}.svg": render(th, img, boxes, ms, pic, where) for th in THEMES}
     text = README.read_text(encoding="utf-8")
     text = replace_block(text, "frame", caption(pic, boxes, ms, where))
     text = replace_block(text, "shipped", shipped(recent_repos()))
     files[README] = text
+    files[HISTORY] = json.dumps(history, indent=1) + "\n"
 
     ASSETS.mkdir(exist_ok=True)
     for path, content in files.items():
