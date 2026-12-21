@@ -11,7 +11,7 @@
 </picture>
 
 <!-- frame:start -->
-<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 11 December 2026, [JR East 701 series N12 electric multiple unit between Naijōshi and Kawabe on the Ōu Main…](https://commons.wikimedia.org/wiki/File:Ou-Line-Series701-N12.jpg) by MaedaAkihiko (CC BY-SA 4.0), and found 1 train, 1 person in 135 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “A snow-covered JR train travels through a blizzard on a snowy track.” and then graded it **partial** (missed the subject, misidentified the train type) against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
+<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 9 December 2026, [White-throated kingfisher (Halcyon smyrnensis) in Keoladeo National Park, India](https://commons.wikimedia.org/wiki/File:013_White-throated_kingfisher_in_Keoladeo_National_Park_Photo_by_Giles_Laurent.jpg) by Giles Laurent (CC BY-SA 4.0), and found 1 bird in 187 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “A vibrant blue and brown bird with a long red beak perches on a branch.” and then graded itself **partial** (named the white-throated kingfisher, missed in Keoladeo National Park, India) against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
 <!-- frame:end -->
 
 I build software around models: vision pipelines, LLM agents, and the evals that keep both honest. Everything in the frame above is real output, produced fresh every morning by a GitHub Action in this repo.
