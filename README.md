@@ -11,7 +11,7 @@
 </picture>
 
 <!-- frame:start -->
-<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 12 December 2026, [The Lockheed L-1011 TriStar Stargazer aircraft of Orbital ATK flying over the Atlantic…](https://commons.wikimedia.org/wiki/File:Stargazer_and_Pegasus_F43_in_flight_over_Atlantic_(KSC-20161212-PH_LAL01_0009).jpg) by NASA/Lori Losey (Public domain), and found 1 airplane in 217 ms. A GitHub Action in this repo redraws it every morning.</sub>
+<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 11 December 2026, [JR East 701 series N12 electric multiple unit between Naijōshi and Kawabe on the Ōu Main…](https://commons.wikimedia.org/wiki/File:Ou-Line-Series701-N12.jpg) by MaedaAkihiko (CC BY-SA 4.0), and found 1 train, 1 person in 135 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “A snow-covered JR train travels through a blizzard on a snowy track.” and then graded it **partial** (missed the subject, misidentified the train type) against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
 <!-- frame:end -->
 
 I build software around models: vision pipelines, LLM agents, and the evals that keep both honest. Everything in the frame above is real output, produced fresh every morning by a GitHub Action in this repo.
