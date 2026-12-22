@@ -18,19 +18,17 @@ I build software around models: vision pipelines, LLM agents, and the evals that
 
 ### Things I've built
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/project-wsmartbuy-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/project-wsmartbuy-light.svg">
+  <img alt="WSmartBuy (private repo): your question goes to a Qwen3.8 stylist, Google Shopping with a MongoDB cache, then FASHN VTON 1.5 on my own GPU together with your photo, giving a picture of you wearing it" src="assets/project-wsmartbuy-dark.svg" width="100%">
+</picture>
+
 <a href="https://github.com/crockrocks/InterviewAssist">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/project-interviewassist-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/project-interviewassist-light.svg">
-  <img alt="InterviewAssist: screening request, intent router, resume screener, dense plus BM25 retrieval, relevance grader with a query-rewrite loop, score, RAGAS evaluation logged to MLflow" src="assets/project-interviewassist-dark.svg" width="100%">
-</picture>
-</a>
-
-<a href="https://github.com/crockrocks/Business_Use_Case">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/project-business_use_case-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/project-business_use_case-light.svg">
-  <img alt="Business_Use_Case: company and industry go through a researcher, a use-case writer and a resource finder to produce a report" src="assets/project-business_use_case-dark.svg" width="100%">
+  <img alt="InterviewAssist: résumé PDF, redact and index, dense plus BM25 retrieval, evidence check with a query-rewrite loop, rate and quote, checked score, RAGAS logged to MLflow" src="assets/project-interviewassist-dark.svg" width="100%">
 </picture>
 </a>
 
