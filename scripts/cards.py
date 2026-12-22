@@ -35,8 +35,8 @@ PROJECTS = {
                ("vlm", "grade"), ("grade", "out")]),
     "WSmartBuy": dict(
         blurb="Shopping assistant that finds real products for your style, then shows them on you.",
-        tags="react · flask · groq · serper · mongodb · pytorch rocm",
-        nodes={"q": ("your question", "io", 0, 0), "sty": ("qwen3.8 stylist", "model", 1, 0),
+        tags="react · flask · llama.cpp · serper · mongodb · pytorch rocm",
+        nodes={"q": ("your question", "io", 0, 0), "sty": ("gemma 4 stylist · my gpu", "model", 1, 0),
                "shop": ("google shopping", "", 2, 0), "vton": ("fashn vton 1.5 · my gpu", "model", 3, 0),
                "out": ("you, wearing it", "io", 4, 0), "cache": ("mongodb cache", "", 2, 1), "me": ("your photo", "io", 3, 1)},
         edges=[("q", "sty"), ("sty", "shop"), ("shop", "vton"), ("vton", "out"), ("shop", "cache"), ("me", "vton")]),

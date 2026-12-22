@@ -21,7 +21,7 @@ I build software around models: vision pipelines, LLM agents, and the evals that
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/project-wsmartbuy-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/project-wsmartbuy-light.svg">
-  <img alt="WSmartBuy (private repo): your question goes to a Qwen3.8 stylist, Google Shopping with a MongoDB cache, then FASHN VTON 1.5 on my own GPU together with your photo, giving a picture of you wearing it" src="assets/project-wsmartbuy-dark.svg" width="100%">
+  <img alt="WSmartBuy (private repo): your question goes to a Gemma 4 stylist on my own GPU, Google Shopping with a MongoDB cache, then FASHN VTON 1.5 on the same GPU together with your photo, giving a picture of you wearing it" src="assets/project-wsmartbuy-dark.svg" width="100%">
 </picture>
 
 <a href="https://github.com/crockrocks/InterviewAssist">
