@@ -42,4 +42,24 @@ I build software around models: vision pipelines, LLM agents, and the evals that
 </picture>
 </a>
 
+<details>
+<summary>How the daily frame is made</summary>
+
+```mermaid
+flowchart TB
+  CRON["GitHub Actions<br/>once a day, CPU runner"] --> PICK["Wikimedia picture of the day<br/>not shown before"]
+  PICK --> DET["RF-DETR Nano<br/>detect objects"]
+  DET --> ANY{"Anything<br/>found?"}
+  ANY -->|"no, try an older picture"| PICK
+  ANY -->|yes| CAP["Qwen3-VL 2B on llama.cpp<br/>caption"]
+  CAP --> GRADE["Grades itself against the human caption<br/>as schema-constrained JSON"]
+  GRADE --> VERDICT["Code decides<br/>match, partial or miss"]
+  VERDICT --> DRAW["Draw dark and light SVG,<br/>update this README"]
+  DRAW --> PUSH["Commit"]
+  PUSH --> SITE["Portfolio shows the same frame"]
+```
+
+If the language model fails to start, the frame is still drawn without its two lines. If the run fails, yesterday's frame stays. Code: [frame.py](scripts/frame.py) and [frame.yml](.github/workflows/frame.yml).
+</details>
+
 [Portfolio](https://harsh-pant.vercel.app) · [LinkedIn](https://www.linkedin.com/in/crockrocks)
