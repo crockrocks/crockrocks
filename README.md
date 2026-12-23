@@ -11,7 +11,7 @@
 </picture>
 
 <!-- frame:start -->
-<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 30 November 2026, [Oscar Wilde by Napoleon Sarony, albumen print on card mount, sheet 30.6 x 18.4 cm, on…](https://commons.wikimedia.org/wiki/File:Oscar_Wilde_by_Napoleon_Sarony._Three-quarter-length_photograph,_seated.jpg) by Napoleon Sarony / Adam Cuerden (Public domain), and found 1 person in 220 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “A man in a fur coat sits with a cane, thoughtfully posing” and then graded itself **partial** (right subject, not "Napoleon Sarony") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
+<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 29 November 2026, [Black poplar (Populus nigra) glows as light of the setting sun floods the Daya Chiker…](https://commons.wikimedia.org/wiki/File:Poplar_Sunset_Douar_Chiker_Morocco_Nov25_A7CR_09360.jpg) by This Photo was taken by Timothy A. Gonsalves. Feel free to u (CC BY-SA 4.0), and found 1 sheep in 215 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “Lone tree stands dry valley with sheep grazing” and then graded itself **partial** (right subject, not "Populus nigra") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
 <!-- frame:end -->
 
 I build software around models: vision pipelines, LLM agents, and the evals that keep both honest. Everything in the frame above is real output, produced fresh every morning by a GitHub Action in this repo.
