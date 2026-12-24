@@ -11,7 +11,7 @@
 </picture>
 
 <!-- frame:start -->
-<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 29 November 2026, [Black poplar (Populus nigra) glows as light of the setting sun floods the Daya Chiker…](https://commons.wikimedia.org/wiki/File:Poplar_Sunset_Douar_Chiker_Morocco_Nov25_A7CR_09360.jpg) by This Photo was taken by Timothy A. Gonsalves. Feel free to u (CC BY-SA 4.0), and found 1 sheep in 215 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “Lone tree stands dry valley with sheep grazing” and then graded itself **partial** (right subject, not "Populus nigra") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
+<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day, [The Broderie Room at the Phipps Conservatory and Botanical Gardens during the winter…](https://commons.wikimedia.org/wiki/File:Phipps_Conservatory_winter_2015_Broderie_Room.jpg) by Dllu (CC BY-SA 4.0), and found 7 potted plants in 188 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “Christmas garden with star lights and poinsettias” and then graded itself **partial** (right subject, not "Phipps Conservatory and Botanica") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
 <!-- frame:end -->
 
 I build software around models: vision pipelines, LLM agents, and the evals that keep both honest. Everything in the frame above is real output, produced fresh every morning by a GitHub Action in this repo.
