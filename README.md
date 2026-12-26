@@ -11,7 +11,7 @@
 </picture>
 
 <!-- frame:start -->
-<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day, [The studio of F.X. Zettler created this stained-glass window depicting the Adoration of…](https://commons.wikimedia.org/wiki/File:Saint_Mary_of_the_Assumption_Parish_(Springboro,_Ohio)_-_stained-glass,_Adoration_by_the_Shepherds_detail_2.jpg) by Nheyob (CC BY 4.0), and found 1 person in 196 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “Mary holds baby Jesus in stained glass window” and then graded itself **partial** (right subject, not "Shepherds") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
+<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day, [Baby wild alpine ibex at Creux du Van with snow](https://commons.wikimedia.org/wiki/File:021_Wild_Baby_Alpine_Ibex_Creux_du_Van_Photo_by_Giles_Laurent.jpg) by Giles Laurent (CC BY-SA 4.0), and found 1 sheep in 190 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “A mountain goat stands on snowy peak” and then graded itself **partial** (right subject, not "wild alpine") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
 <!-- frame:end -->
 
 I build software around models: vision pipelines, LLM agents, and the evals that keep both honest. Everything in the frame above is real output, produced fresh every morning by a GitHub Action in this repo.
