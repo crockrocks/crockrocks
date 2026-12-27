@@ -11,7 +11,7 @@
 </picture>
 
 <!-- frame:start -->
-<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day, [Baby wild alpine ibex at Creux du Van with snow](https://commons.wikimedia.org/wiki/File:021_Wild_Baby_Alpine_Ibex_Creux_du_Van_Photo_by_Giles_Laurent.jpg) by Giles Laurent (CC BY-SA 4.0), and found 1 sheep in 190 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “A mountain goat stands on snowy peak” and then graded itself **partial** (right subject, not "wild alpine") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
+<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day, [A Meat Stall with the Holy Family Giving Alms (The Butcher’s Stall) by Pieter Aertsen…](https://commons.wikimedia.org/wiki/File:A_Meat_Stall_with_the_Holy_Family_Giving_Alms_-_Pieter_Aertsen_-_Google_Cultural_Institute.jpg) by Pieter Aertsen (Public domain), and found 1 bowl in 228 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “A detailed still life of butcher's market scene with meat and tools” and then graded itself **partial** (right subject, not "Butcher's Stall") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
 <!-- frame:end -->
 
 I build software around models: vision pipelines, LLM agents, and the evals that keep both honest. Everything in the frame above is real output, produced fresh every morning by a GitHub Action in this repo.
