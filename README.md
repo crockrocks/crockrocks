@@ -11,7 +11,7 @@
 </picture>
 
 <!-- frame:start -->
-<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 26 November 2026, [Male wild turkey (Meleagris gallopavo) strutting](https://commons.wikimedia.org/wiki/File:Male_wild_turkey_(Meleagris_gallopavo)_strutting.jpg) by Frank Schulenburg (CC BY-SA 4.0), and found 1 bird in 153 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “A male turkey stands proudly in the grass” and then graded itself **partial** (right subject, not "gallopavo") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
+<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day, [Hoar frost on a foggy morning at Olarizu Park. Vitoria-Gasteiz, Basque Country, Spain](https://commons.wikimedia.org/wiki/File:Vitoria_-_Parque_de_Ol%C3%A1rizu_-_Niebla_y_cencellada_-BT-_01.jpg) by Basotxerri (CC BY-SA 4.0), and found 4 persons, 1 bench in 192 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “Frosty park path with people walking” and then graded itself **partial** (right subject, not "Olarizu Park") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
 <!-- frame:end -->
 
 I build software around models: vision pipelines, LLM agents, and the evals that keep both honest. Everything in the frame above is real output, produced fresh every morning by a GitHub Action in this repo.
