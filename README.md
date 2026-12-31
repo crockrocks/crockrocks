@@ -11,7 +11,7 @@
 </picture>
 
 <!-- frame:start -->
-<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day, [Hoar frost on a foggy morning at Olarizu Park. Vitoria-Gasteiz, Basque Country, Spain](https://commons.wikimedia.org/wiki/File:Vitoria_-_Parque_de_Ol%C3%A1rizu_-_Niebla_y_cencellada_-BT-_01.jpg) by Basotxerri (CC BY-SA 4.0), and found 4 persons, 1 bench in 192 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “Frosty park path with people walking” and then graded itself **partial** (right subject, not "Olarizu Park") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
+<sub>Today's frame: RF-DETR Nano (github actions cpu) looked at Wikimedia Commons' picture of the day for 25 November 2026, [The Wrede passage (Finnish: Wreden pasaasi. Swedish: Wredes passage; also known as the…](https://commons.wikimedia.org/wiki/File:Wredes_passage_November_2025_01.jpg) by ArildV (CC BY-SA 4.0), and found 2 persons in 195 ms. qwen3-vl-2b, a small vision-language model run with llama.cpp on the same machine, described it as “Luminous arches of a grand city street at night” and then graded itself **partial** (right subject, not "Finnish: Wreden pasaasi. Swedish") against the human caption. A GitHub Action in this repo redraws all of it every morning.</sub>
 <!-- frame:end -->
 
 I build software around models: vision pipelines, LLM agents, and the evals that keep both honest. Everything in the frame above is real output, produced fresh every morning by a GitHub Action in this repo.
